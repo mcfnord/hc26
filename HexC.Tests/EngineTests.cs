@@ -1,4 +1,5 @@
 using HexC.Engine;
+using FluentAssertions;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -1126,5 +1127,35 @@ public class EngineTests
         // The only capture available is Elephant x Elephant, and the bot prefers captures.
         var move = new HexC.AI.BasicBot(ColorsEnum.Red).PickMove(game.Board)!;
         Assert.Equal((-1, 4, 1, 1), (move.Q1, move.R1, move.Q2, move.R2));
+    }
+
+    [Fact]
+    public void MobPawn_DoesNotGuardThePortal_KingCanAscend()
+    {
+        // Regression (game "main"): White's pawn at (2,-1) is in a Mob with (3,-1) and (3,-2),
+        // so it cannot capture and must not count as attacking the Portal.
+        var game = BoardBuilder.Create()
+            .WithKing(ColorsEnum.Blue, 0, -1)
+            .WithKing(ColorsEnum.White, 4, -3)
+            .WithKing(ColorsEnum.Red, -3, 4)
+            .WithPawn(ColorsEnum.White, 2, -1)
+            .WithPawn(ColorsEnum.White, 3, -1)
+            .WithPawn(ColorsEnum.White, 3, -2)
+            .BuildGame(ColorsEnum.Blue);
+
+        game.GetValidMoves(0, -1).Should().Contain(m => m.Q == 0 && m.R == 0, BoardDiagnostics.Describe(game.Board));
+    }
+
+    [Fact]
+    public void LoneWhitePawn_StillGuardsThePortal()
+    {
+        var game = BoardBuilder.Create()
+            .WithKing(ColorsEnum.Blue, 0, -1)
+            .WithKing(ColorsEnum.White, 4, -3)
+            .WithKing(ColorsEnum.Red, -3, 4)
+            .WithPawn(ColorsEnum.White, 2, -1)
+            .BuildGame(ColorsEnum.Blue);
+
+        game.GetValidMoves(0, -1).Should().NotContain(m => m.Q == 0 && m.R == 0, BoardDiagnostics.Describe(game.Board));
     }
 }

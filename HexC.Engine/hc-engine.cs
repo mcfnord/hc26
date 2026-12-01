@@ -609,8 +609,10 @@ public class Board
                     }
 
                     // 2. Attack (Diagonal, Destination must be Enemy, Gate must be open)
+                    // A Mob pawn cannot capture, so it also attacks nothing (no check, no guarding the Portal).
                     int[,] atts = PawnStatic.AttackOffsets;
-                    for(int i=0; i<atts.GetLength(0); i++)
+                    bool mobLocked = HasTwoSameColorPawnNeighbors(p);
+                    for(int i=0; !mobLocked && i<atts.GetLength(0); i++)
                     {
                         int dq = atts[i,0];
                         int dr = atts[i,1];
